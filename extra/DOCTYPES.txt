@@ -1,0 +1,54 @@
+GAME CAFE MANAGEMENT - DOCTYPE REFERENCE
+
+1. GAMING EQUIPMENT
+   Fields: name, equipment_name, equipment_type[PC/PS5/Xbox/VR], status[Available/InUse/Maintenance/OutOfOrder], hourly_rate, cpu, gpu, ram
+   Usage: Create equipment, track status, fetch for session start
+
+2. GAME LIBRARY
+   Fields: name(game_name), genre, platform[PC/PS5/Xbox/VR/Multi], multiplayer[bool], rating, price, description, image
+   Usage: Store game catalog, filter by platform/multiplayer
+
+3. CUSTOMER PROFILE
+   Fields: name, customer_name, phone, email, membership_type[Regular/Silver/Gold/Platinum], wallet_balance, total_hours_played, total_sessions, total_spent, favorite_game, last_visit
+   Methods: add_to_wallet(amt), deduct_from_wallet(amt), get_discount_rate()
+   Usage: Create customer, manage wallet, track stats, display leaderboard
+
+4. GAME SESSION (Submittable)
+   Fields: name, customer, equipment, game, start_time, end_time, session_duration, cost, hourly_rate, status[Running/Completed/Cancelled]
+   Methods: end_session(), get_running_sessions()
+   Auto-calc: duration=(end_time-start_time)/3600 hrs, cost=duration*hourly_rate
+   Usage: Start session, end session, real-time cost tracking
+
+5. CAFE ITEMS
+   Fields: name(item_name), category[Snacks/Drinks/Combo], price, stock_qty, low_stock_threshold, is_available, description, image
+   Methods: update_stock(qty,action), get_available_items(category)
+   Usage: Create menu items, manage inventory
+
+6. ORDER ITEMS (Child Table in Cafe Order)
+   Fields: item, item_name, qty, rate, amount(qty*rate)
+   Usage: Line items in cafe orders
+
+7. CAFE ORDER
+   Fields: name, customer(optional), order_date, items[], total_amount, payment_method[Cash/UPI/Card/Wallet], payment_status[Pending/Paid/Cancelled]
+   Auto-calc: total_amount=sum(items.amount), wallet deduct if payment_method=Wallet
+   Usage: Create food/beverage orders, process payments
+
+8. BILLING
+   Fields: name, customer, billing_date, status[Unpaid/Paid/Cancelled], game_session(optional), total_session_cost, cafe_order(optional), total_cafe_cost, subtotal, discount_percent, discount_amount, final_amount, payment_method
+   Auto-calc: discount_amount=subtotal*(discount_percent/100), final_amount=subtotal-discount_amount
+   Methods: apply_membership_discount(), process_wallet_payment(), create_bill_from_session(session_name)
+   Usage: Generate invoices, apply membership discounts
+
+API ENDPOINTS
+GET /api/resource/[DocType] - List with filters
+POST /api/resource/[DocType] - Create
+PUT /api/resource/[DocType]/[name] - Update
+GET /api/method/[module.doctype.method] - Call method
+
+REACT SDK IMPORT
+import { useFrappeGetList, useFrappeGetDoc, useFrappeCreateDoc, useFrappeUpdateDoc, useFrappeCall } from 'frappe-react-sdk';
+
+KEY CALCULATIONS
+Game Session Cost = (end_time - start_time in hours) × hourly_rate
+Billing Total = subtotal - discount_amount
+Membership Discount = Regular:0%, Silver:5%, Gold:10%, Platinum:15%
